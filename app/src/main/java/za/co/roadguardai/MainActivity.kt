@@ -2,6 +2,7 @@ package za.co.roadguardai
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
@@ -11,6 +12,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.graphics.Color
 import android.graphics.Typeface
@@ -35,9 +37,9 @@ class MainActivity : Activity(), LocationListener {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
     private fun render() {
-        val root = LinearLayout(this).apply {
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(28), dp(24), dp(20))
+            setPadding(dp(20), dp(24), dp(20), dp(28))
             setBackgroundColor(Color.rgb(9, 22, 38))
         }
         fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
@@ -46,31 +48,146 @@ class MainActivity : Activity(), LocationListener {
                 setTextColor(color)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
                 gravity = Gravity.CENTER
-                setPadding(dp(8), dp(10), dp(8), dp(10))
+                setPadding(dp(8), dp(8), dp(8), dp(8))
                 if (bold) setTypeface(typeface, Typeface.BOLD)
             }
 
-        root.addView(label("ROADGUARD AI", 24f, Color.WHITE, true))
-        root.addView(label("Vehicle awareness • GPS speed", 14f, Color.LTGRAY))
+        content.addView(label("ROADGUARD AI", 25f, Color.WHITE, true))
+        content.addView(label("Vehicle awareness • milestone build", 14f, Color.LTGRAY))
+        content.addView(label("LIVE GPS MONITOR", 13f, Color.rgb(68, 220, 165), true))
         speedView = label("-- km/h", 48f, Color.rgb(68, 220, 165), true)
-        root.addView(speedView)
-        detailView = label("Waiting for GPS location…", 15f, Color.WHITE)
-        root.addView(detailView)
+        content.addView(speedView)
+        detailView = label("Waiting for GPS location…", 14f, Color.WHITE)
+        content.addView(detailView)
         statusView = label("Location sharing is OFF", 14f, Color.rgb(255, 210, 110))
-        root.addView(statusView)
-        root.addView(Button(this).apply {
-            text = "Refresh GPS permission"
+        content.addView(statusView)
+        content.addView(Button(this).apply {
+            text = "Enable / refresh GPS"
             setOnClickListener { requestLocationAccess() }
         })
-        root.addView(label(
-            "Live vehicle networking is not enabled. No location is uploaded.",
-            13f, Color.LTGRAY
+        content.addView(sectionHeading("ROADGUARD MILESTONES"))
+        content.addView(moduleCard(
+            "1. Driver account & secure login",
+            "Registration, sign-in and protected sessions.",
+            "BACKEND REQUIRED",
+            false
         ))
-        root.addView(label(
+        content.addView(moduleCard(
+            "2. Vehicle registration & ownership",
+            "Register a vehicle and verify that it belongs to the signed-in driver.",
+            "BACKEND REQUIRED",
+            false
+        ))
+        content.addView(moduleCard(
+            "3. GPS speed & position",
+            "Read device location, speed, accuracy and update time.",
+            "DEVICE FEATURE",
+            true
+        ))
+        content.addView(moduleCard(
+            "4. Location-sharing consent",
+            "Explicit opt-in, visible sharing state and server-side revocation.",
+            "BACKEND REQUIRED",
+            false
+        ))
+        content.addView(moduleCard(
+            "5. Nearby vehicle awareness",
+            "Discover opted-in vehicles nearby using fresh location data.",
+            "BACKEND REQUIRED",
+            false
+        ))
+        content.addView(moduleCard(
+            "6. Road hazard reports",
+            "Submit and view road hazards with location and expiry controls.",
+            "BACKEND REQUIRED",
+            false
+        ))
+        content.addView(moduleCard(
+            "7. Emergency / SOS reporting",
+            "Prepare an emergency report and share it with an enabled service.",
+            "BACKEND & SAFETY REVIEW",
+            false
+        ))
+        content.addView(moduleCard(
+            "8. Privacy & security controls",
+            "Account access, data minimisation, consent history and deletion.",
+            "BACKEND REQUIRED",
+            false
+        ))
+        content.addView(label(
+            "This build does not upload location or connect to other vehicles. Backend-dependent modules are shown as milestones, not working live services.",
+            12f, Color.rgb(255, 210, 110)
+        ))
+        content.addView(label(
             "Experimental assistance only. It cannot guarantee collision prevention or emergency response. Never handle the phone while driving.",
             12f, Color.LTGRAY
         ))
-        setContentView(root)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(content)
+            setBackgroundColor(Color.rgb(9, 22, 38))
+        }
+        setContentView(scroll)
+    }
+
+    private fun sectionHeading(title: String) = TextView(this).apply {
+        text = title
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        setTypeface(typeface, Typeface.BOLD)
+        setPadding(0, dp(22), 0, dp(8))
+    }
+
+    private fun moduleCard(title: String, description: String, status: String, available: Boolean): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setBackgroundColor(Color.rgb(20, 39, 59))
+        }
+        val heading = TextView(this).apply {
+            text = title
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTypeface(typeface, Typeface.BOLD)
+        }
+        val detail = TextView(this).apply {
+            text = description
+            setTextColor(Color.LTGRAY)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(0, dp(4), 0, dp(4))
+        }
+        val state = TextView(this).apply {
+            text = status
+            setTextColor(if (available) Color.rgb(68, 220, 165) else Color.rgb(255, 210, 110))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTypeface(typeface, Typeface.BOLD)
+        }
+        val action = Button(this).apply {
+            text = if (available) "Open GPS monitor" else "View milestone"
+            setOnClickListener {
+                val message = if (available) {
+                    "GPS monitoring is available on this device when location permission and phone Location are enabled. Location sharing remains OFF."
+                } else {
+                    "This module is included in the RoadGuard AI plan, but it is not active yet. It needs the secured live backend and verification before it can be used."
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle(title)
+                    .setMessage(message)
+                    .setPositiveButton("OK", null)
+                    .show()
+                if (available) requestLocationAccess()
+            }
+        }
+        card.addView(heading)
+        card.addView(detail)
+        card.addView(state)
+        card.addView(action)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(10) }
+        card.layoutParams = params
+        return card
     }
 
     private fun hasLocationPermission(): Boolean =
@@ -135,11 +252,7 @@ class MainActivity : Activity(), LocationListener {
         } else {
             "-- km/h"
         }
-        val accuracy = if (location.hasAccuracy()) {
-            "${location.accuracy.roundToInt()} m"
-        } else {
-            "unknown"
-        }
+        val accuracy = if (location.hasAccuracy()) "${location.accuracy.roundToInt()} m" else "unknown"
         val source = location.provider ?: activeProvider ?: "unknown"
         val time = java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault())
             .format(java.util.Date(location.time))
