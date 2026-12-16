@@ -1,7 +1,7 @@
 name: Backend CI
 on:
   push:
-    branches: [ main ]
+    branches: [ main, release-readiness ]
     paths:
       - 'backend/**'
       - '.github/workflows/backend.yml'
@@ -31,3 +31,5 @@ jobs:
         run: npx prisma generate
       - name: Type-check and compile API
         run: npm run build
+      - name: Run automated tests
+        run: npm test

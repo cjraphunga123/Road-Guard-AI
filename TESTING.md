@@ -1,36 +1,30 @@
 # RoadGuard AI — Device Test and Release Gate
 
 ## Current build
-The GitHub Actions workflow produces a debug APK. A successful compile confirms that the Android source compiles; it does not prove GPS accuracy, device compatibility, background operation, network sharing, or collision-warning performance.
 
-## Install the debug APK
-1. Download the `roadguard-ai-debug-apk` artifact from the latest successful Android APK workflow run.
-2. Extract the ZIP and locate `app-debug.apk`.
-3. Transfer it to the Android phone and install it. Android may ask you to allow installation from the file manager/browser used to open the APK.
-4. Open RoadGuard AI and grant location permission only while using the app.
-
-## Device test checklist
-- [ ] App installs and opens without crashing.
-- [ ] Denying location permission shows a clear unavailable message.
-- [ ] Granting location permission starts location readings.
-- [ ] With a clear view of the sky, GPS coordinates update as the device moves.
-- [ ] Speed is displayed in km/h; compare cautiously with the vehicle dashboard/GPS test tool.
-- [ ] Turning device location off produces a useful status message.
-- [ ] Leaving the app stops location updates; returning to it resumes them.
-- [ ] No location is transmitted to a server in this prototype.
-- [ ] Test on foot or as a passenger; never handle or inspect the phone while driving.
+The Android CI workflow produces a debug APK. A successful compile confirms that the Android source compiles; it does not prove GPS accuracy, device compatibility, backend connectivity, location sharing, background operation, or collision-warning performance.
 
 ## Current functional boundary
-The current Android prototype displays device location and GPS-derived speed while in use. It does not yet exchange positions between vehicles, calculate reliable collision risk, issue validated collision warnings, or deliver SOS alerts. The backend's vehicle and hazard endpoints intentionally return HTTP 501 until authentication, ownership, explicit consent, rate limiting, retention controls, and abuse protections are implemented.
 
-## Release blockers
-Do not distribute as a paid or safety-critical product until all of the following are complete:
-- Production backend deployed with HTTPS and database migrations.
-- Authentication, vehicle ownership, opt-in location sharing, and revocation implemented and security-tested.
-- Nearby-vehicle and hazard APIs implemented with freshness/accuracy checks and automated tests.
-- Android network client, permission disclosures, and privacy controls implemented.
-- Signed release APK/AAB built using protected signing secrets; signing keys must never be committed.
-- Privacy policy, terms, data-retention policy, incident response, and South African POPIA review completed.
-- Real-device testing across supported Android versions and independent road-safety validation completed.
+The current Android application displays device location and GPS-derived speed while in use. It explicitly reports that location sharing is OFF and does not upload location. It does not currently call the backend, register vehicles, exchange positions between devices, display nearby vehicles, submit hazard reports or deliver SOS alerts.
 
-RoadGuard AI is an assistance prototype, not a certified collision-avoidance system, emergency service, or substitute for safe driving.
+The backend source contains routes for registration/login, vehicle ownership, location-sharing consent and revocation, vehicle-location updates, nearby-vehicle queries and hazard reports. These routes are not connected to the current Android app. A successful backend compile is not proof that the routes work against a live database.
+
+## Required release gates
+
+- [ ] Initialize the existing Prisma PostgreSQL database from the checked-in schema using a reviewed migration; verify the resulting tables and indexes.
+- [ ] Deploy the API over HTTPS with a production database, unique TOKEN_SECRET (at least 32 characters), restrictive CORS configuration, monitoring and backups.
+- [ ] Add automated API tests for registration, login, authorization, vehicle ownership, consent, revocation, location expiry, nearby queries, hazard validation and abuse limits.
+- [ ] Review security controls, including distributed rate limiting, token lifecycle/revocation, account deletion, data minimization and protection against location enumeration.
+- [ ] Implement the Android API client, registration/login, vehicle management, explicit opt-in consent, immediate revocation, visible sharing state and network-error handling.
+- [ ] Verify location sharing is never enabled by default and that revocation removes active location data promptly.
+- [ ] Add privacy policy, terms, data-retention/deletion policy, support contact and accurate store data-safety disclosures; complete a South African POPIA review.
+- [ ] Build a signed release APK/AAB using protected CI signing secrets; never commit keystores or passwords.
+- [ ] Test on physical devices and multiple Android versions, including permission denial, GPS loss, network loss, low accuracy, stale data and account deletion.
+- [ ] Obtain independent road-safety review before making any collision-warning or accident-prevention claims.
+
+## Safe device testing
+
+Install only the debug artifact for internal testing. Grant location permission only when needed. Test while stationary or as a passenger; never handle or inspect the phone while driving.
+
+RoadGuard AI is an experimental assistance project, not a certified collision-avoidance system, emergency service, or substitute for safe driving. Do not distribute as a paid or safety-critical product until every release gate has been completed and independently verified.
