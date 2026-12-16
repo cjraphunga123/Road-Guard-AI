@@ -78,6 +78,11 @@ class MainActivity : Activity(), LocationListener {
   detailView.text = "GPS accuracy: $accuracy\nLat: %.5f  Lon: %.5f".format(location.latitude, location.longitude)
  }
 
+ override fun onProviderEnabled(provider: String) { statusView.text = "GPS provider enabled." }
+ override fun onProviderDisabled(provider: String) { statusView.text = "GPS provider disabled. Turn on device location." }
+ @Suppress("DEPRECATION")
+ override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) { }
+
  override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
   super.onRequestPermissionsResult(requestCode, permissions, grantResults)
   if (requestCode == 410 && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) startGps()
