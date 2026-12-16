@@ -1,7 +1,7 @@
 name: Android APK
 on:
   push:
-    branches: [ main ]
+    branches: [ main, release-readiness ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: roadguard-ai-debug-apk
+          name: roadguard-ai-milestone-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
