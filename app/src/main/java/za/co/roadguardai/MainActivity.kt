@@ -15,7 +15,7 @@ import android.widget.TextView
 import android.graphics.Color
 import android.graphics.Typeface
 import android.util.TypedValue
-kotlin.math.roundToInt
+import kotlin.math.roundToInt
 
 class MainActivity : Activity(), LocationListener {
  private lateinit var locationManager: LocationManager
